@@ -1,10 +1,10 @@
 <?php
 session_start();
 require_once "../config/db.php";
-if(!isset($SESSION['user_id'])){
+if(!isset($_SESSION['user_id'])){
     die("Please log in to view your order details.");
 }
-$customer_id=$_session['user_id'];
+$customer_id=$_SESSION['user_id'];
 // STEP 2: Validate the order ID
 if (!isset($_GET['order_id']) || !filter_var($_GET['order_id'], FILTER_VALIDATE_INT)) {
     die("Invalid order ID.");
@@ -32,7 +32,10 @@ if (!$stmt) {
 }
 
 $stmt->bind_param("ii", $order_id, $customer_id);
-$stmt->execute();
+
+if (!$stmt->execute()) {
+    die("Failed to retrieve order: " . $stmt->error);
+}
 
 $result = $stmt->get_result();
 $order = $result->fetch_assoc();
@@ -59,7 +62,10 @@ if (!$stmt) {
 }
 
 $stmt->bind_param("i", $order_id);
-$stmt->execute();
+
+if (!$stmt->execute()) {
+    die("Failed to retrieve order items: " . $stmt->error);
+}
 
 $items_result = $stmt->get_result();
 

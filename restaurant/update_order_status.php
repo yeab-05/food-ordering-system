@@ -66,73 +66,87 @@ $stmt->close();
 if (!$order) {
     die("Order not found or you do not have permission to update it.");
 }
-// STEP 5: Check the submitted status
-if (!isset($_POST['order_status'])) {
-    die("Please select an order status.");
+// STEP 5: Define allowed status transitions
+$allowed_transitions = [
+    'pending' => 'confirmed',
+    'confirmed' => 'preparing',
+    'preparing' => 'ready'
+];
+
+
+// STEP 6: Check whether the order can move to another status
+if (!isset($allowed_transitions[$order['order_status']])) {
+    die("This order cannot be updated further by the restaurant.");
 }
 
-$new_status = $_POST['order_status'];
+$next_status = $allowed_transitions[$order['order_status']];
 
 
-// STEP 6: Allow only valid restaurant statuses
-$allowed_statuses = ['confirmed', 'preparing', 'ready'];
+// STEP 7: Process the submitted form
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-if (!in_array($new_status, $allowed_statuses, true)) {
-    die("Invalid order status selected.");
-}
+    if (
+        !isset($_POST['order_status']) ||
+        $_POST['order_status'] !== $next_status
+    ) {
+        die("Invalid order status selected.");
+    }
 
+    // Update the order in the database
+    $stmt = $conn->prepare(
+        "UPDATE orders
+         SET order_status = ?
+         WHERE id = ?
+         AND restaurant_id = ?
+         AND order_status = ?"
+    );
 
-// STEP 7: Check the current order status
-if ($order['order_status'] === 'pending') {
+    if (!$stmt) {
+        die("Database error: " . $conn->error);
+    }
 
-    $valid_transition = ($new_status === 'confirmed');
+    $current_status = $order['order_status'];
 
-} elseif ($order['order_status'] === 'confirmed') {
+    $stmt->bind_param(
+        "siis",
+        $next_status,
+        $order_id,
+        $restaurant_id,
+        $current_status
+    );
 
-    $valid_transition = ($new_status === 'preparing');
+    if (!$stmt->execute()) {
+        die("Failed to update order: " . $stmt->error);
+    }
 
-} elseif ($order['order_status'] === 'preparing') {
+    if ($stmt->affected_rows === 1) {
+        echo "Order status updated successfully!";
+    } else {
+        echo "Order status could not be updated. Please try again.";
+    }
 
-    $valid_transition = ($new_status === 'ready');
+    $stmt->close();
 
 } else {
 
-    $valid_transition = false;
+    // STEP 8: Display the status update form
+    echo "<h2>Update Order Status</h2>";
+
+    echo "<p>Current Status: " .
+         htmlspecialchars($order['order_status']) . "</p>";
+
+    echo "<form method='POST' action='update_order_status.php?order_id=" .
+         (int)$order_id . "'>";
+
+    echo "<input type='hidden' name='order_status' value='" .
+         htmlspecialchars($next_status, ENT_QUOTES, 'UTF-8') . "'>";
+
+    echo "<p>Next Status: " .
+         htmlspecialchars($next_status) . "</p>";
+
+    echo "<button type='submit'>Update Order Status</button>";
+
+    echo "</form>";
 }
-
-if (!$valid_transition) {
-    die("This order status change is not allowed.");
-}
-
-
-// STEP 8: Update the database
-$stmt = $conn->prepare(
-    "UPDATE orders
-     SET order_status = ?
-     WHERE id = ? AND restaurant_id = ?"
-);
-
-if (!$stmt) {
-    die("Database error: " . $conn->error);
-}
-
-$stmt->bind_param(
-    "sii",
-    $new_status,
-    $order_id,
-    $restaurant_id
-);
-
-if (!$stmt->execute()) {
-    die("Failed to update order status: " . $stmt->error);
-}
-
-if ($stmt->affected_rows === 1) {
-    echo "Order status updated successfully!";
-} else {
-    echo "No changes were made to the order.";
-}
-
-$stmt->close();
 
 ?>
