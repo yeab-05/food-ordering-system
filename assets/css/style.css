@@ -1,0 +1,140 @@
+
+/* ==========================================
+   CAMPUS EATS — GLOBAL DESIGN SYSTEM
+========================================== */
+
+:root {
+    color-scheme: light;
+
+    --color-bg: #f7f5f0;
+    --color-surface: #ffffff;
+    --color-surface-soft: #efede7;
+    --color-text: #252722;
+    --color-text-muted: #777970;
+
+    --color-primary: #a94f38;
+    --color-primary-hover: #8e3e2b;
+    --color-primary-soft: #f5e8e2;
+
+    --color-border: #e5e1d8;
+    --color-success: #347653;
+    --color-warning: #b47a27;
+    --color-danger: #b7473d;
+
+    --font-main: 'Inter', sans-serif;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+
+    --shadow-sm: 0 2px 8px rgba(30, 30, 20, 0.04);
+    --shadow-md: 0 8px 24px rgba(30, 30, 20, 0.07);
+
+    --transition: 0.22s ease;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #191b1a;
+    --color-surface: #222523;
+    --color-surface-soft: #2b2f2c;
+    --color-text: #f0eee8;
+    --color-text-muted: #a5aaa2;
+
+    --color-primary: #d17a5e;
+    --color-primary-hover: #e18b6f;
+    --color-primary-soft: #382a25;
+
+    --color-border: #393e3a;
+    --color-success: #70b78e;
+    --color-warning: #e0ad58;
+    --color-danger: #e47b70;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 15px;
+    line-height: 1.6;
+    transition: background-color var(--transition),
+                color var(--transition);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--color-text);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+}
+
+p {
+    color: var(--color-text-muted);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+::selection {
+    background: var(--color-primary);
+    color: #ffffff;
+}
+
+.page-content {
+    min-height: calc(100vh - 160px);
+    padding-top: 32px;
+    padding-bottom: 48px;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    margin-bottom: 6px;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+
+.page-heading p {
+    margin-bottom: 0;
+}
+
+.text-muted-custom {
+    color: var(--color-text-muted) !important;
+}
+
+.surface {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.section-spacing {
+    padding-top: 48px;
+    padding-bottom: 48px;
+}
