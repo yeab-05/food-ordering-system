@@ -1,22 +1,13 @@
 <?php
 
-// Start a session if one has not already started.
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-// Check whether a user is logged in.
-function isLoggedIn()
-{
-    return isset($_SESSION['user_id']);
-}
+// Load the team's shared functions.
+require_once __DIR__ . '/functions.php';
 
 // Require the user to log in.
 function requireLogin()
 {
     if (!isLoggedIn()) {
-        header("Location: /food-ordering-system/auth/login.php");
-        exit();
+        redirectTo('auth/login.php');
     }
 }
 
@@ -24,8 +15,7 @@ function requireLogin()
 function hasRole($role)
 {
     return isLoggedIn()
-        && isset($_SESSION['role'])
-        && $_SESSION['role'] === $role;
+        && currentUserRole() === $role;
 }
 
 // Restrict access to a specific role.
@@ -38,5 +28,3 @@ function requireRole($role)
         exit("Access denied. You do not have permission to view this page.");
     }
 }
-
-?>
