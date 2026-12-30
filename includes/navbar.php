@@ -11,8 +11,7 @@ $dashboardLinks = [
     'delivery_person' => 'delivery/dashboard.php'
 ];
 
-$dashboardLink = $dashboardLinks[$role] ?? null;
-
+$dashboardLink = $dashboardLinks[$role ?? ''] ?? null;
 ?>
 
 <header class="site-header">
