@@ -1,97 +1,105 @@
+
 <?php
-require_once 'includes/auth.php';
+
+$pageTitle = 'CampusEats | Food Ordering System';
+
+require_once __DIR__ . '/includes/header.php';
+
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<!-- Homepage Hero Section -->
+<section class="section">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <div class="row align-items-center g-5">
 
-    <title>Food Ordering and Delivery System</title>
-</head>
+        <div class="col-lg-6">
 
-<body>
+            <p class="text-uppercase fw-semibold">
+                FOOD MADE SIMPLE
+            </p>
 
-    <header>
-        <h1>Haramaya University Food Ordering System</h1>
+            <h1 class="display-4 fw-bold">
+                Good food.<br>
+                Right on campus.
+            </h1>
 
-        <nav>
-            <a href="index.php">Home</a>
+            <p class="lead">
+                Discover campus restaurants, explore delicious meals,
+                and get your orders delivered conveniently.
+            </p>
 
             <?php if (isLoggedIn()): ?>
 
-                <a href="customer/profile.php">My Profile</a>
+                <?php
+                $role = currentUserRole();
 
-                <?php if (hasRole('admin')): ?>
-                    <a href="admin/manage_users.php">Manage Users</a>
+                if ($role === 'customer'):
+                ?>
+                    <a href="<?php echo e(url('customer/order_history.php')); ?>"
+                       class="btn btn-primary">
+                        Explore Your Orders
+                    </a>
+
+                <?php elseif ($role === 'admin'): ?>
+
+                    <a href="<?php echo e(url('admin/manage_users.php')); ?>"
+                       class="btn btn-primary">
+                        Manage Users
+                    </a>
+
+                <?php elseif ($role === 'restaurant_owner'): ?>
+
+                    <a href="<?php echo e(url('restaurant/manage_orders.php')); ?>"
+                       class="btn btn-primary">
+                        Manage Orders
+                    </a>
+
+                <?php elseif ($role === 'delivery_person'): ?>
+
+                    <a href="<?php echo e(url('delivery/dashboard.php')); ?>"
+                       class="btn btn-primary">
+                        Delivery Dashboard
+                    </a>
+
                 <?php endif; ?>
 
-                <?php if (hasRole('restaurant_owner')): ?>
-                    <a href="restaurant/manage_orders.php">Manage Orders</a>
-                <?php endif; ?>
-
-                <?php if (hasRole('customer')): ?>
-                    <a href="customer/order_history.php">My Orders</a>
-                <?php endif; ?>
-
-                <?php if (hasRole('delivery_person')): ?>
-                    <a href="delivery/dashboard.php">Delivery Dashboard</a>
-                <?php endif; ?>
-
-                <a href="auth/logout.php">Logout</a>
+                <p class="mt-3">
+                    Welcome,
+                    <?php echo e($_SESSION['full_name'] ?? 'User'); ?>!
+                </p>
 
             <?php else: ?>
 
-                <a href="auth/login.php">Login</a>
-                <a href="auth/register.php">Register</a>
+                <a href="<?php echo e(url('auth/login.php')); ?>"
+                   class="btn btn-primary">
+                    Login
+                </a>
+
+                <a href="<?php echo e(url('auth/register.php')); ?>"
+                   class="btn btn-outline-primary ms-2">
+                    Create an Account
+                </a>
 
             <?php endif; ?>
-        </nav>
-    </header>
 
-    <main>
+        </div>
 
-        <h2>Welcome to Our Food Ordering System</h2>
+        <div class="col-lg-6">
 
-        <p>
-            Order food conveniently from the university cafeteria
-            and receive it through pickup or delivery.
-        </p>
+            <img
+                src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1000"
+                alt="Freshly prepared food"
+                class="img-fluid rounded-4"
+            >
 
-        <?php if (isLoggedIn()): ?>
+        </div>
 
-            <h3>
-                Welcome,
-                <?php echo htmlspecialchars($_SESSION['full_name']); ?>!
-            </h3>
+    </div>
 
-            <p>
-                Your account role:
-                <?php echo htmlspecialchars($_SESSION['role']); ?>
-            </p>
+</section>
 
-            <p>You are successfully logged in.</p>
+<?php
 
-        <?php else: ?>
+require_once __DIR__ . '/includes/footer.php';
 
-            <p>Please log in or register to use our system.</p>
-
-            <a href="auth/login.php">Login to Your Account</a>
-
-            <br><br>
-
-            <a href="auth/register.php">Create an Account</a>
-
-        <?php endif; ?>
-
-    </main>
-
-    <footer>
-        <p>&copy; 2026 Haramaya University Food Ordering System</p>
-    </footer>
-
-</body>
-
-</html>
+?>
